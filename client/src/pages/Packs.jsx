@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ChildHeader from '../components/ChildHeader.jsx';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { speak } from '../lib/speech.js';
+import { speakPrompt } from '../lib/speech.js';
 
 const ACTIVITY_LABEL = {
   flashcard: 'Flashcards',
@@ -11,7 +11,7 @@ const ACTIVITY_LABEL = {
   'listen-choose': 'Listen & choose',
 };
 
-// WP1 — Pack list. One action: tap a pack.
+// WP1 — pack list. One action: tap a pack.
 // WP2 (Chiew Yee Fan) adds audio pre-loading here when the pack list opens.
 // WP3 (Gabriel Gan) adds the offline cache fallback + sync pill to the header.
 export default function Packs() {
@@ -50,7 +50,7 @@ export default function Packs() {
           <button
             type="button"
             className="btn btn--ghost tap speak-btn"
-            onClick={() => speak(`Hello ${user?.displayName}. Which pack shall we play? Tap a picture.`)}
+            onClick={() => speakPrompt('whichPack', user?.displayName)}
           >
             <span aria-hidden="true">🔊</span> Hear the question
           </button>

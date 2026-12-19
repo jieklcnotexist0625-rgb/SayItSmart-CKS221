@@ -1,5 +1,6 @@
-// Teacher dashboard + printable report. Dashboard and report call the SAME summary
-// function, so the numbers a teacher sees on screen are the numbers that get printed.
+// Teacher dashboard + printable report (owner: Lim Chin Jiek).
+// Both endpoints call the SAME getChildSummary() function, so the numbers a teacher sees on
+// the dashboard are exactly the numbers that get printed in the report.
 import { Router } from 'express';
 import { query } from '../db/pool.js';
 import { authenticate } from '../middleware/auth.js';
@@ -7,9 +8,11 @@ import { requireRole } from '../middleware/requireRole.js';
 import { errorBody } from '../lib/errors.js';
 
 const router = Router();
+// Only teachers and administrators may read class data. WP5 (Seah) owns requireRole/auth.
 router.use(authenticate, requireRole('teacher', 'admin'));
 
-// One child's numbers. Used by /overview (dashboard rows) and /children/:id/report (printed report).
+// One child's numbers: totals, per pack, last 7 days, recent attempts.
+// Exported so the parent summary (WP5) can reuse the same numbers without copying SQL.
 export async function getChildSummary(childId) {
   const childRes = await query(
     `SELECT id, display_name AS "displayName", avatar FROM children WHERE id = $1`,
@@ -74,7 +77,7 @@ export async function getChildSummary(childId) {
   };
 }
 
-// GET /api/teacher/overview — dashboard data
+// GET /api/teacher/overview — dashboard: one row per child + class totals
 router.get('/overview', async (_req, res) => {
   const childRows = await query(`SELECT id FROM children ORDER BY display_name`);
   const children = [];
@@ -94,7 +97,7 @@ router.get('/overview', async (_req, res) => {
             COUNT(*) FILTER (WHERE created_at >= CURRENT_DATE)::int AS "attemptsToday"
      FROM attempts`
   );
-  const counts = await query(
+  const countsRes = await query(
     `SELECT (SELECT COUNT(*)::int FROM children) AS children,
             (SELECT COUNT(*)::int FROM packs) AS packs,
             (SELECT COUNT(*)::int FROM cards) AS cards`
@@ -102,7 +105,7 @@ router.get('/overview', async (_req, res) => {
 
   res.json({
     children,
-    totals: { ...counts.rows[0], ...totalsRes.rows[0] },
+    totals: { ...countsRes.rows[0], ...totalsRes.rows[0] },
     generatedAt: new Date().toISOString(),
   });
 });

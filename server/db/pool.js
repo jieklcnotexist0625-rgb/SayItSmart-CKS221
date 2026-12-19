@@ -1,4 +1,4 @@
-// One shared pg connection pool. Every query in the server goes through this.
+// SayIt Smart — PostgreSQL connection pool (M5). Every query goes through here.
 import 'dotenv/config';
 import pg from 'pg';
 
@@ -14,6 +14,7 @@ export const pool = new Pool({
 });
 
 pool.on('error', (err) => {
+  // An idle client dropped (database restarted, laptop slept): log it; the pool reconnects on demand.
   console.error('[db] idle client error:', err.message);
 });
 

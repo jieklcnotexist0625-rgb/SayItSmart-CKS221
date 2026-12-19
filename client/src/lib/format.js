@@ -1,3 +1,4 @@
+// Small date / number formatters shared by the teacher dashboard, the report and the parent view.
 export function formatDateTime(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -15,8 +16,4 @@ export function formatDay(isoDate) {
 export function accuracyText(stars, attempts) {
   if (!attempts) return '—';
   return `${Math.round((stars / attempts) * 100)}%`;
-}
-
-export function starsText(n) {
-  return `${n} ⭐`;
 }

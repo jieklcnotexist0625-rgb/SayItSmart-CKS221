@@ -15,6 +15,9 @@ its **video segment**.
 | WP4 Modularity & extensibility | Lim Zhi Ying | `wp4-modularity` | [WP4_lim_zhi_ying.md](WP4_lim_zhi_ying.md) | `evidence/wp4-modularity/` |
 | WP5 Security & role-based access | Seah Xin Yi | `wp5-security` | [WP5_seah_xin_yi.md](WP5_seah_xin_yi.md) | `evidence/wp5-security/` |
 
+Remote: **https://github.com/jieklcnotexist0625-rgb/SayItSmart-CKS221** — branch names, commit
+messages, PR titles/bodies and tag messages ready to copy are in [git-playbook.md](git-playbook.md).
+
 ## Files that are placeholders right now (do not mistake them for finished work)
 
 | File | Placeholder for | Owner who replaces it |

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { api, setToken } from '../api/client.js';
 
+// The session lives in localStorage so a reload (or an offline reload, once WP3 adds the
+// service worker) keeps the child signed in. WP5 replaces the token format; the shape stays.
 const STORAGE_KEY = 'sayit.session';
 
 const AuthContext = createContext(null);
@@ -10,8 +12,7 @@ function readStoredSession() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed?.token || !parsed?.user) return null;
-    return parsed;
+    return parsed?.token && parsed?.user ? parsed : null;
   } catch {
     return null;
   }
@@ -30,7 +31,7 @@ export function AuthProvider({ children }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
-      /* private mode: session stays in memory only */
+      /* private mode: the session stays in memory only */
     }
     setSessionState(next);
     return data.user;
@@ -82,6 +83,7 @@ export function useAuth() {
   return ctx;
 }
 
+// Where each role lands after sign-in.
 export function homeFor(role) {
   switch (role) {
     case 'child':

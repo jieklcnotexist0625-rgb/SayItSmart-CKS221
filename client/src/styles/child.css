@@ -1,6 +1,11 @@
 /* ============================================================
-   Child screens (M1) — bigger type, bigger targets, fewer words.
-   Every interactive element is at least 96 px in both directions.
+   Child screens (M1) — owner: Lim Chin Jiek.
+   Bigger type, bigger targets, fewer words. Every interactive
+   element in the learning area is at least 96 x 96 px.
+   Styles for the WP2 latency chip (.latency-chip), the WP2
+   preload status (.sounds-status) and the WP4 activity types
+   (.activity, .choice-grid, .picture-choice, .is-wrong) are
+   already here so those branches only add logic, not styling.
    ============================================================ */
 
 .child-shell {
@@ -70,7 +75,7 @@
   gap: 1.1rem;
 }
 
-/* ---------------- Packs ---------------- */
+/* ---------------- Pack list ---------------- */
 
 .hello {
   text-align: center;
@@ -179,6 +184,7 @@
   border-style: dashed;
 }
 
+/* WP2 (Chiew Yee Fan) fills this line with "Getting sounds ready… N/M" / "All sounds are ready". */
 .sounds-status {
   min-height: 1.5rem;
   text-align: center;
@@ -186,7 +192,7 @@
   color: var(--ink-soft);
 }
 
-/* ---------------- Play ---------------- */
+/* ---------------- Card / play screen ---------------- */
 
 .play-main {
   max-width: 820px;
@@ -261,7 +267,7 @@
   box-shadow: 0 10px 0 rgba(23, 50, 77, 0.16);
 }
 
-/* ---------------- Activities ---------------- */
+/* ---------------- Activities (shared contract — WP4 fills these) ---------------- */
 
 .activity {
   display: flex;
@@ -304,7 +310,6 @@
 
 .picture-card--still {
   cursor: default;
-  background: linear-gradient(160deg, var(--sun-soft), #fff 70%);
 }
 
 .picture-card--still:hover {
@@ -407,6 +412,7 @@
   }
 }
 
+/* WP4 "Almost! Try again" message */
 .gentle-feedback {
   align-self: center;
   padding: 0.7rem 1.4rem;
@@ -417,6 +423,7 @@
   font-weight: 900;
 }
 
+/* WP2 latency read-out */
 .latency-chip {
   align-self: center;
   font-size: 0.82rem;

@@ -1,6 +1,6 @@
--- SayIt Smart — relational schema (M5 / M3 / M4)
+-- SayIt Smart — relational schema (M5 / M3 / M4). Owner: Lim Chin Jiek.
 -- Five tables: users, children, packs, cards, attempts.
--- Re-runnable: drops and recreates everything. Run via `npm run db:seed`.
+-- Re-runnable: drops and recreates everything. Applied by `npm run db:seed`.
 
 DROP TABLE IF EXISTS attempts CASCADE;
 DROP TABLE IF EXISTS cards CASCADE;
@@ -8,7 +8,7 @@ DROP TABLE IF EXISTS packs CASCADE;
 DROP TABLE IF EXISTS children CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
--- Accounts for staff, parents and administrators (children sign in with a picture PIN).
+-- Staff, parents, administrators and one login row per child (children sign in with a picture PIN).
 CREATE TABLE users (
   id            SERIAL PRIMARY KEY,
   username      TEXT NOT NULL UNIQUE,
@@ -39,7 +39,7 @@ CREATE TABLE packs (
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 
--- One flashcard. `activity_type` is the contract the client activity registry switches on;
+-- One card. `activity_type` is the contract the client activity registry switches on;
 -- `meta` carries type-specific data (e.g. the three choices for a matching card).
 CREATE TABLE cards (
   id            SERIAL PRIMARY KEY,

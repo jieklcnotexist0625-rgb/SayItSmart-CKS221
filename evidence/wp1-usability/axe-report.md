@@ -1,6 +1,6 @@
 # WP1 — Accessibility scan (axe-core, WCAG 2.1/2.2 A + AA + best-practice)
 
-Scanned: 2026-12-19T10:41:21.944Z · Microsoft Edge (headless) · http://localhost:4173
+Scanned: 2026-12-19T14:10:30.484Z · Microsoft Edge (headless) · http://localhost:4173
 Branch: `main` (leader skeleton — WP1 screens only)
 
 | Screen | Rule violations | Rules passed | Needs review |

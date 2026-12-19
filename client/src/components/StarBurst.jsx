@@ -12,7 +12,9 @@ export default function StarBurst({ show, message = 'You did it!', stars = 1 }) 
           ))}
         </div>
         <p className="star-burst__message">{message}</p>
-        <p className="star-burst__sub">+{stars} star{stars > 1 ? 's' : ''}</p>
+        <p className="star-burst__sub">
+          +{stars} star{stars > 1 ? 's' : ''}
+        </p>
       </div>
     </div>
   );

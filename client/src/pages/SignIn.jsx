@@ -3,9 +3,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import Brand from '../components/Brand.jsx';
 import { api } from '../api/client.js';
 import { homeFor, useAuth } from '../context/AuthContext.jsx';
-import { speak } from '../lib/speech.js';
+import { primeNarrator, speakPrompt, speakSymbol } from '../lib/speech.js';
 
 // The six pictures on the PIN pad — same order as PIN_SYMBOLS in server/db/seed.js.
+// A child's PIN is three taps in order, e.g. Aisyah = apple, star, cat = "0-2-3".
 export const PIN_SYMBOLS = [
   { emoji: '🍎', name: 'apple' },
   { emoji: '🍌', name: 'banana' },
@@ -16,34 +17,35 @@ export const PIN_SYMBOLS = [
 ];
 const PIN_LENGTH = 3;
 
+// WP1 — sign-in. Children use a picture PIN; staff, parents and administrators use a password.
 export default function SignIn() {
   const { user, loginWithPassword, loginWithPicturePin } = useAuth();
   const navigate = useNavigate();
 
   const [children, setChildren] = useState([]);
-  const [step, setStep] = useState('who'); // 'who' | 'pin'
+  const [step, setStep] = useState('who'); // 'who' -> pick avatar, 'pin' -> tap the pictures
   const [child, setChild] = useState(null);
   const [pin, setPin] = useState([]);
   const [error, setError] = useState('');
   const [shake, setShake] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Grown-up form
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [adultError, setAdultError] = useState('');
   const [adultBusy, setAdultBusy] = useState(false);
 
   useEffect(() => {
+    primeNarrator();
     let cancelled = false;
-    (async () => {
-      try {
-        const data = await api.get('/api/auth/children', { token: null });
+    api
+      .get('/api/auth/children', { token: null })
+      .then((data) => {
         if (!cancelled) setChildren(data.children);
-      } catch {
-        /* offline: the avatars will load once the tablet is back on the network */
-      }
-    })();
+      })
+      .catch(() => {
+        /* offline: the avatars appear once the tablet is back on the network */
+      });
     return () => {
       cancelled = true;
     };
@@ -56,21 +58,21 @@ export default function SignIn() {
     setPin([]);
     setError('');
     setStep('pin');
-    speak(`Hello ${c.displayName}! Tap your three pictures in order.`);
+    speakPrompt('helloChild', c.displayName);
   }
 
-  async function submitPin(nextPin) {
+  async function submitPin(sequence) {
     setSubmitting(true);
     setError('');
     try {
-      const loggedIn = await loginWithPicturePin(child.id, nextPin.join('-'));
-      speak(`Well done, ${loggedIn.displayName}!`);
+      const loggedIn = await loginWithPicturePin(child.id, sequence.join('-'));
+      speakPrompt('wellDoneChild', loggedIn.displayName);
       navigate(homeFor(loggedIn.role), { replace: true });
     } catch (err) {
       setError(err.message || 'That is not quite right. Let’s try again.');
       setShake(true);
       setPin([]);
-      speak('Let’s try again.');
+      speakPrompt('tryAgain');
       setTimeout(() => setShake(false), 600);
     } finally {
       setSubmitting(false);
@@ -79,7 +81,7 @@ export default function SignIn() {
 
   function tapSymbol(index) {
     if (submitting) return;
-    if (pin.length === 0) speak(PIN_SYMBOLS[index].name);
+    if (pin.length === 0) speakSymbol(PIN_SYMBOLS[index].name);
     const next = [...pin, index];
     setPin(next);
     if (next.length === PIN_LENGTH) submitPin(next);
@@ -119,7 +121,7 @@ export default function SignIn() {
               <button
                 type="button"
                 className="btn btn--ghost tap speak-btn"
-                onClick={() => speak('Who is learning today? Tap your picture.')}
+                onClick={() => speakPrompt('who')}
               >
                 <span aria-hidden="true">🔊</span> Hear the question
               </button>
@@ -186,7 +188,7 @@ export default function SignIn() {
               <button
                 type="button"
                 className="btn btn--ghost tap speak-btn"
-                onClick={() => speak('Tap your three pictures in order.')}
+                onClick={() => speakPrompt('pin')}
               >
                 <span aria-hidden="true">🔊</span> Hear the instruction
               </button>

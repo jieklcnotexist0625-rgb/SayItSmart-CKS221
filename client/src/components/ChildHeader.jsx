@@ -3,7 +3,7 @@ import Brand from './Brand.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 // Header for the child screens: brand, star count, child chip and "Switch" to sign out.
-// WP3 (Gabriel Gan) adds the SyncPill (online / pending attempts) to the right-hand side.
+// WP3 (Gabriel Gan) adds the SyncPill (online / pending attempts) on the right.
 export default function ChildHeader({ stars = null }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();

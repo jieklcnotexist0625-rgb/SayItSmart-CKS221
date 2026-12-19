@@ -1,12 +1,13 @@
 # Generates one pronunciation clip per card word (MP3) with the edge-tts neural voice.
-# Usage: python scripts/make_audio.py   (needs: python -m pip install edge-tts)
+# Usage: python scripts/make_audio.py      (needs: python -m pip install edge-tts)
+# Clips are committed under client/public/audio/ — this script is only how they were made.
 import asyncio
 from pathlib import Path
 
 import edge_tts
 
-VOICE = "en-US-AnaNeural"
-RATE = "-12%"
+VOICE = "en-US-AnaNeural"   # a clear, friendly child voice
+RATE = "-12%"               # slightly slower than normal speech
 
 WORDS = [
     "cat", "dog", "fish", "bird", "duck", "cow", "frog", "bee",

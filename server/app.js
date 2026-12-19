@@ -16,17 +16,17 @@ import { errorBody } from './lib/errors.js';
 
 const app = express();
 
-// CORS: allow the configured client origin(s) plus any localhost port used by Vite.
+// CORS: the configured client origin(s) plus any localhost port used by Vite.
 const extraOrigins = (process.env.CLIENT_ORIGIN || '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-const localhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || localhost.test(origin) || extraOrigins.includes(origin)) return callback(null, true);
+      if (!origin || isLocalhost.test(origin) || extraOrigins.includes(origin)) return callback(null, true);
       return callback(new Error('Not allowed by CORS'));
     },
   })
@@ -34,11 +34,11 @@ app.use(
 
 app.use(express.json({ limit: '100kb' }));
 
-// Minimal request log so the terminal shows attempts arriving during the demo.
+// Minimal request log: the terminal shows logins and attempts arriving during the demo.
 app.use((req, res, next) => {
-  const start = Date.now();
+  const startedAt = Date.now();
   res.on('finish', () => {
-    console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - start} ms)`);
+    console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - startedAt} ms)`);
   });
   next();
 });

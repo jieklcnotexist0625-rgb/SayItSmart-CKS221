@@ -19,7 +19,7 @@ branches. The full team build is the sum of the PRs listed in `docs/handoff/READ
 | WP1 child screens: picture-PIN sign-in, pack list, card screen, stars | `client/src/pages/SignIn.jsx`, `Packs.jsx`, `Play.jsx`, `Stars.jsx` | Lim Chin Jiek |
 | Theme + child stylesheet (Sunny Classroom, 96 px targets) | `client/src/styles/theme.css`, `child.css` | Lim Chin Jiek |
 | Shared shell: routing, auth context, header, reward overlay, 403/404 | `client/src/App.jsx`, `context/AuthContext.jsx`, `components/*`, `api/client.js`, `lib/speech.js`, `lib/format.js` | Lim Chin Jiek |
-| Content assets: 24 word clips + chime, PWA icons, generator scripts | `client/public/audio/*`, `client/public/icons/*`, `scripts/make_*.py` | Lim Chin Jiek |
+| Content assets: 24 word clips + 14 narrator prompt clips + chime, PWA icons, generator scripts | `client/public/audio/*`, `client/public/audio/narrator/*`, `client/public/icons/*`, `scripts/make_*.py` | Lim Chin Jiek |
 | WP1 evidence | `evidence/wp1-usability/*`, `evidence/screens/*` | Lim Chin Jiek |
 
 ### Placeholders waiting for their owners (do not mistake them for finished work)
@@ -69,6 +69,9 @@ The PIN pad order is 🍎 🍌 ⭐ 🐱 ☀️ ⚽ (indices 0–5); a PIN is thr
 ## WP1 — what works on this branch
 
 - Picture-PIN sign-in: tap avatar → tap 3 pictures (wrong PIN resets gently, never locks out).
+- Spoken prompts: every prompt is a recorded clip in a friendly American girl voice (edge-tts
+  `en-US-AnaNeural`, the same voice as the word clips) played by `lib/speech.js` `speakPrompt()`;
+  any unrecorded sentence falls back to the browser voice, preferring a US girl/female voice.
 - Pack list: 3 seeded packs, every prompt has a 🔊 "hear" button, 96 px targets.
 - Card screen: tap the picture to hear the word (baseline `new Audio()` — WP2 makes it pre-loaded and
   measured), Replay / Slow, "I said it!" → star + chime overlay → next card → stars page.
@@ -98,14 +101,14 @@ segment 0:00–2:00, push to GitHub, merge the four PRs. See `docs/handoff/00_le
 | WP5 Security | Seah Xin Yi | `wp5-security` | `docs/handoff/WP5_seah_xin_yi.md` | `evidence/wp5-security/403.png`, `role-matrix.md`, `auth-tests.txt` |
 
 Read `docs/handoff/README.md` first: branch rules, merge order (WP5 → WP2 → WP3 → WP4), and the
-one-owner-per-file rule.
+one-owner-per-file rule. Commit / PR / tag message templates are in `docs/handoff/git-playbook.md`.
 
 ## Repository layout
 
 ```
 sayit-smart/
 ├── client/                     React + Vite (PWA block arrives with WP3)
-│   ├── public/audio/           24 word clips (MP3) + chime.wav
+│   ├── public/audio/           24 word clips (MP3) + narrator/ prompt clips + chime.wav
 │   ├── public/icons/           PWA icons (192, 512, maskable)
 │   ├── src/
 │   │   ├── activities/         ActivityRenderer.jsx  (placeholder for WP4)
@@ -125,8 +128,8 @@ sayit-smart/
 │   ├── routes/                 auth.js (WP5), packs.js (WP4), attempts.js (WP3), teacher.js (leader)
 │   └── .env.example
 ├── evidence/                   WP1 only + screens/
-├── docs/handoff/               per-member instructions + leader checklist
-├── scripts/                    make_audio.py, make_chime.py, make_icons.py
+├── docs/handoff/               per-member instructions, leader checklist, git playbook
+├── scripts/                    make_audio.py, make_narrator.py, make_chime.py, make_icons.py
 └── .gitignore
 ```
 
@@ -138,8 +141,9 @@ WP3 uses, append-only trigger refusing UPDATE/DELETE).
 
 ## Notes for the team
 
-- **Audio assets** are committed: 24 clips generated with `edge-tts` (`scripts/make_audio.py`), chime
-  synthesised by `scripts/make_chime.py`, icons by `scripts/make_icons.py`.
+- **Audio assets** are committed: 24 word clips generated with `edge-tts` (`scripts/make_audio.py`),
+  14 narrator prompt clips (`scripts/make_narrator.py`, voice `en-US-AnaNeural`), the chime
+  (`scripts/make_chime.py`) and the icons (`scripts/make_icons.py`).
 - **Windows + Application Control**: `client/package.json` overrides Rollup with `@rollup/wasm-node`
   because the native `rollup-win32-x64-msvc.node` is blocked on locked-down machines. Keep the
   `overrides` block when you add packages.

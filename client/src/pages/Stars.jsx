@@ -11,7 +11,7 @@ const BADGES = [
   { id: 'twenty', emoji: '👑', label: '20 stars', need: 20 },
 ];
 
-// WP1 — Star display. Stars are never revoked: a star is a correct attempt.
+// WP1 — star display. Stars are never revoked: a star is a correct attempt.
 // WP3 (Gabriel Gan) adds the offline cache + stars still waiting in the outbox.
 export default function Stars() {
   const { user } = useAuth();

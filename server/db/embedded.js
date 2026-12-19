@@ -1,9 +1,11 @@
-// Dev helper for machines without a PostgreSQL install:
-// runs a real PostgreSQL server on port 5433 with its data kept in server/.pgdata.
-// Usage: npm run db:start   (leave it running; Ctrl+C stops it)
+// Dev helper for machines without PostgreSQL installed (Windows-friendly):
+// runs a real PostgreSQL 18 server on port 5433 with its data kept in server/.pgdata.
+//   npm run db:start     (leave it running; Ctrl+C stops it)
+// The database is created as UTF-8 so card emoji survive on Windows (a fresh cluster
+// otherwise defaults to the WIN1252 code page).
 import 'dotenv/config';
 import EmbeddedPostgres from 'embedded-postgres';
-import pgLib from 'pg';
+import pg from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +15,7 @@ const PORT = Number(process.env.PGPORT || 5433);
 const DB_NAME = process.env.PGDATABASE || 'sayit_smart';
 const dataDir = path.join(__dirname, '..', '.pgdata');
 
-const pg = new EmbeddedPostgres({
+const server = new EmbeddedPostgres({
   databaseDir: dataDir,
   user: 'postgres',
   password: 'postgres',
@@ -23,20 +25,18 @@ const pg = new EmbeddedPostgres({
 
 if (!fs.existsSync(path.join(dataDir, 'PG_VERSION'))) {
   console.log('[db] first run: initialising data directory…');
-  await pg.initialise();
+  await server.initialise();
 }
 
 try {
-  await pg.start();
+  await server.start();
 } catch (err) {
   console.error('[db] could not start PostgreSQL:', err.message);
   process.exit(1);
 }
 
-// The database must be UTF-8 so card emoji survive; a fresh cluster defaults to the OS code page.
-const admin = new pgLib.Client({
-  connectionString: `postgres://postgres:postgres@localhost:${PORT}/postgres`,
-});
+// Create / repair the database with UTF-8 encoding.
+const admin = new pg.Client({ connectionString: `postgres://postgres:postgres@localhost:${PORT}/postgres` });
 await admin.connect();
 const enc = await admin.query(
   `SELECT pg_encoding_to_char(encoding) AS enc FROM pg_database WHERE datname = $1`,
@@ -59,7 +59,7 @@ console.log('[db] leave this window open; Ctrl+C stops the database.');
 
 const stop = async () => {
   try {
-    await pg.stop();
+    await server.stop();
   } catch {
     /* already stopped */
   }

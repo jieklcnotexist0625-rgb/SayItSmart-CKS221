@@ -1,7 +1,7 @@
-// The SayIt Smart wordmark: a speech bubble with three dots + the name.
-export default function Brand({ to = '/', className = '' }) {
+// SayIt Smart wordmark: a speech bubble with three dots + the name.
+export default function Brand() {
   return (
-    <span className={`brand ${className}`}>
+    <span className="brand">
       <span className="brand__mark" aria-hidden="true">
         <svg viewBox="0 0 64 64" width="44" height="44" role="presentation">
           <rect x="4" y="6" width="56" height="42" rx="18" fill="#0E7C6B" />

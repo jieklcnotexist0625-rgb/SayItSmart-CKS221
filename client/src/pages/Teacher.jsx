@@ -4,6 +4,8 @@ import AdultHeader from '../components/AdultHeader.jsx';
 import { api } from '../api/client.js';
 import { accuracyText, formatDateTime } from '../lib/format.js';
 
+// Teacher dashboard. Every row comes from GET /api/teacher/overview, which uses the same
+// getChildSummary() query as the printable report — so the two screens can never disagree.
 export default function Teacher() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');

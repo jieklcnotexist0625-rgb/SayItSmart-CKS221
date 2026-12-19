@@ -1,6 +1,6 @@
 /* ============================================================
-   SayIt Smart — "Sunny Classroom" theme
-   Warm cream paper, chunky ink outlines, soft offset shadows,
+   SayIt Smart — "Sunny Classroom" theme (owner: Lim Chin Jiek)
+   Warm cream paper, chunky navy outlines, soft offset shadows,
    teal + sunflower + coral accents. Nunito everywhere.
    ============================================================ */
 
@@ -28,7 +28,6 @@
   --sky-soft: #ddf1fa;
   --lilac: #b39ddb;
 
-  --ok: #0e7c6b;
   --warn: #9a4a00;
   --warn-bg: #ffe9c7;
   --danger: #b3261e;
@@ -37,7 +36,6 @@
   --radius: 28px;
   --radius-sm: 16px;
   --shadow: 0 6px 0 rgba(23, 50, 77, 0.16);
-  --shadow-soft: 0 10px 30px rgba(23, 50, 77, 0.1);
   --font: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
@@ -223,7 +221,7 @@ svg {
   border-radius: 26px;
 }
 
-/* Every child-facing control is at least 96 x 96 px (WCAG 2.5.5 target size). */
+/* Every child-facing control in the learning area is at least 96 x 96 px (WCAG 2.5.5). */
 .tap {
   min-height: 96px;
   min-width: 96px;
@@ -304,8 +302,7 @@ svg {
   margin-bottom: 0.75rem;
 }
 
-/* ---------------- Sync pill ---------------- */
-
+/* Sync pill — rendered by WP3 (Gabriel Gan) in components/SyncPill.jsx */
 .sync-pill {
   display: inline-flex;
   align-items: center;
@@ -377,7 +374,6 @@ button.sync-pill {
 }
 
 .signin__card--child {
-  background: var(--surface);
   border-width: 4px;
 }
 
@@ -869,7 +865,7 @@ button.sync-pill {
   font-weight: 600;
 }
 
-/* ---------------- Parent ---------------- */
+/* ---------------- Parent view (WP5 builds the page) ---------------- */
 
 .parent-card {
   margin-bottom: 1.2rem;
@@ -893,7 +889,7 @@ button.sync-pill {
   border: 3px solid var(--line);
 }
 
-/* ---------------- Admin ---------------- */
+/* ---------------- Admin view (WP5 builds the page) ---------------- */
 
 .role-tag {
   display: inline-block;

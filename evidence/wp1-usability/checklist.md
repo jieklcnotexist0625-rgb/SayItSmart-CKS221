@@ -10,7 +10,7 @@ controls under 96 px).
 | 1 | A child can sign in with pictures only — no typing | **Pass** | Tap avatar → tap 3 pictures; wrong PIN resets gently with "Let's try again" and never locks out |
 | 2 | One action per screen | **Pass** | Sign-in (pick avatar / tap PIN) → pack list (pick a pack) → card (tap picture → "I said it!") → star |
 | 3 | Touch targets ≥ 96 × 96 px in the learning area | **Pass** | Measured in `axe-report.md`: 0 controls under 96 px; picture card 400 × 176 px; PIN keys 108 px tall |
-| 4 | Every prompt can be heard aloud | **Pass** | 🔊 "Hear the question" on the pack list, "Hear the instruction" on the PIN pad; spoken praise / "try again" via `lib/speech.js` |
+| 4 | Every prompt can be heard aloud | **Pass** | Recorded US-girl narrator clips (`client/public/audio/narrator/*.mp3`, edge-tts `en-US-AnaNeural`) played by `lib/speech.js` `speakPrompt()`: "Hear the question", "Hear the instruction", greetings, "Well done", "Let's try again"; unrecorded text falls back to the browser voice (US female preferred) |
 | 5 | No countdown timers, no time pressure | **Pass** | None in the code; the child advances only after "I said it" / a correct choice |
 | 6 | A wrong answer is not punished | **Pass (PIN pad)** | Wrong PIN: gentle reset + "Let's try again", no lockout. For activities this is a contract rule for WP4 (`Matching` / `ListenChoose` must call `onAttempt({correct:false})` without a star or red cross) — re-check when WP4 merges |
 | 7 | Text contrast and focus visibility | **Pass** | axe-core color-contrast rule: 0 violations; 4 px navy focus ring (`:focus-visible`) on every control |

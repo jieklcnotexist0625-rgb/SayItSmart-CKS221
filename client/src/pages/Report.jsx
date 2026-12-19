@@ -4,6 +4,8 @@ import AdultHeader from '../components/AdultHeader.jsx';
 import { api } from '../api/client.js';
 import { accuracyText, formatDateTime, formatDay } from '../lib/format.js';
 
+// Printable progress report for one child. The numbers come from the same getChildSummary()
+// query the dashboard uses, so "dashboard == report" holds by construction.
 export default function Report() {
   const { childId } = useParams();
   const [data, setData] = useState(null);
@@ -168,7 +170,9 @@ export default function Report() {
                           <td>{a.packTitle}</td>
                           <td>{a.activityType}</td>
                           <td>{a.correct ? '⭐ Correct' : '💛 Tried again'}</td>
-                          <td className="num">{a.latencyMs !== null && a.latencyMs !== undefined ? `${a.latencyMs} ms` : '—'}</td>
+                          <td className="num">
+                            {a.latencyMs !== null && a.latencyMs !== undefined ? `${a.latencyMs} ms` : '—'}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

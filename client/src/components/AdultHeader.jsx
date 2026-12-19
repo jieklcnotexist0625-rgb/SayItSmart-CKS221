@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Brand from './Brand.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
-// Shared header for teacher / parent / admin pages.
+// Shared header for the adult pages (teacher / admin now; parent + admin links come with WP5).
 export default function AdultHeader({ active = '' }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -20,24 +20,19 @@ export default function AdultHeader({ active = '' }) {
         <Brand />
       </Link>
       <nav className="adult-header__nav" aria-label="Main">
-        {user?.role === 'teacher' && (
+        {(user?.role === 'teacher' || user?.role === 'admin') && (
           <Link className={`nav-link ${active === 'teacher' ? 'is-active' : ''}`} to="/teacher">
             Dashboard
           </Link>
         )}
-        {user?.role === 'admin' && (
-          <>
-            <Link className={`nav-link ${active === 'teacher' ? 'is-active' : ''}`} to="/teacher">
-              Dashboard
-            </Link>
-            <Link className={`nav-link ${active === 'admin' ? 'is-active' : ''}`} to="/admin">
-              Admin
-            </Link>
-          </>
-        )}
         {user?.role === 'parent' && (
           <Link className={`nav-link ${active === 'parent' ? 'is-active' : ''}`} to="/parent">
             My child
+          </Link>
+        )}
+        {user?.role === 'admin' && (
+          <Link className={`nav-link ${active === 'admin' ? 'is-active' : ''}`} to="/admin">
+            Admin
           </Link>
         )}
       </nav>

@@ -1,4 +1,4 @@
-// Tiny fetch wrapper around the Express API. Every error becomes an ApiError with
+// Tiny fetch wrapper around the Express API. Every failure becomes an ApiError with
 // { status, code, message, network } so callers can tell "offline" from "refused".
 const BASE = import.meta.env.VITE_API_URL || '';
 

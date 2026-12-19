@@ -4,7 +4,7 @@ import ChildHeader from '../components/ChildHeader.jsx';
 import StarBurst from '../components/StarBurst.jsx';
 import ActivityRenderer from '../activities/ActivityRenderer.jsx';
 import { api } from '../api/client.js';
-import { speak, stopSpeaking } from '../lib/speech.js';
+import { speakPrompt, stopSpeaking } from '../lib/speech.js';
 
 // WP1 — the card (play) screen. One action at a time: hear the word, say it, get a star.
 //
@@ -92,7 +92,7 @@ export default function Play() {
     }
 
     if (!correct) {
-      speak('Almost! Try again.');
+      speakPrompt('almost');
       return;
     }
 
@@ -105,7 +105,7 @@ export default function Play() {
     } catch {
       /* a missing chime must never break the reward */
     }
-    speak('Well done!');
+    speakPrompt('wellDone');
 
     const isLast = index >= cards.length - 1;
     clearTimeout(advanceTimer.current);

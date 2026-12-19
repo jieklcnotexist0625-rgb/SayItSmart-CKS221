@@ -1,0 +1,27 @@
+# WP1 — Heuristic walkthrough checklist (child learning loop)
+
+Owner: Lim Chin Jiek. Tested on the `main` branch build (headless Microsoft Edge, production build
+on `http://localhost:4173`) and reviewed from the screenshots in `../screens/`.
+Automated companion: `axe-report.md` (axe-core: 0 violations on all four child screens; 0 learning-area
+controls under 96 px).
+
+| # | What was tested | Result | Note |
+| --- | --- | --- | --- |
+| 1 | A child can sign in with pictures only — no typing | **Pass** | Tap avatar → tap 3 pictures; wrong PIN resets gently with "Let's try again" and never locks out |
+| 2 | One action per screen | **Pass** | Sign-in (pick avatar / tap PIN) → pack list (pick a pack) → card (tap picture → "I said it!") → star |
+| 3 | Touch targets ≥ 96 × 96 px in the learning area | **Pass** | Measured in `axe-report.md`: 0 controls under 96 px; picture card 400 × 176 px; PIN keys 108 px tall |
+| 4 | Every prompt can be heard aloud | **Pass** | 🔊 "Hear the question" on the pack list, "Hear the instruction" on the PIN pad; spoken praise / "try again" via `lib/speech.js` |
+| 5 | No countdown timers, no time pressure | **Pass** | None in the code; the child advances only after "I said it" / a correct choice |
+| 6 | A wrong answer is not punished | **Pass (PIN pad)** | Wrong PIN: gentle reset + "Let's try again", no lockout. For activities this is a contract rule for WP4 (`Matching` / `ListenChoose` must call `onAttempt({correct:false})` without a star or red cross) — re-check when WP4 merges |
+| 7 | Text contrast and focus visibility | **Pass** | axe-core color-contrast rule: 0 violations; 4 px navy focus ring (`:focus-visible`) on every control |
+| 8 | Screen-reader labels on every control | **Pass** | axe-core: 0 violations; emoji-only buttons carry an `aria-label` (e.g. "apple", "I am Aisyah"); `role="status"` live regions announce stars and sync state |
+
+## Still to collect on this machine / tablet (leader's remaining WP1 evidence)
+
+- **Lighthouse accessibility score** — Chrome DevTools → Lighthouse → Accessibility on the production
+  build. Save `lighthouse-before.png` here, fix anything it flags, save `lighthouse-after.png`, and
+  put the score into the submission's `[__]/100` placeholder. (axe-core is 0 violations; Lighthouse
+  is the score the marker expects to see.)
+- **`targets.png`** — Chrome → Inspect (Ctrl+Shift+C) on a pack card or the "I said it!" button,
+  showing the computed width × height ≥ 96 px.
+- **Narrator pass** (Win+Ctrl+Enter) over the sign-in and one card; note anything confusing here.

@@ -1,0 +1,179 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import ChildHeader from '../components/ChildHeader.jsx';
+import StarBurst from '../components/StarBurst.jsx';
+import ActivityRenderer from '../activities/ActivityRenderer.jsx';
+import { api } from '../api/client.js';
+import { speak, stopSpeaking } from '../lib/speech.js';
+
+// WP1 — the card (play) screen. One action at a time: hear the word, say it, get a star.
+//
+// This is the leader's skeleton. Three owners grow it on their branches:
+//   WP2 (Chiew Yee Fan)  : replace the naive `new Audio()` below with the pre-loaded clip player
+//                          and measure tap -> sound (performance.mark + trials + latency chip).
+//   WP3 (Gabriel Gan)    : replace the direct POST with the durable IndexedDB outbox + sync queue,
+//                          and show the sync pill / offline state.
+//   WP4 (Lim Zhi Ying)   : ActivityRenderer becomes a registry lookup so any activityType renders.
+export default function Play() {
+  const { packId } = useParams();
+  const navigate = useNavigate();
+
+  const [pack, setPack] = useState(null);
+  const [cards, setCards] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [index, setIndex] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [earned, setEarned] = useState(0);
+  const [serverStars, setServerStars] = useState(0);
+  const [saveError, setSaveError] = useState(false);
+
+  const advanceTimer = useRef(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await api.get(`/api/packs/${packId}/cards`);
+      setPack(data.pack);
+      setCards(data.cards);
+      setIndex(0);
+      setEarned(0);
+      setSaveError(false);
+    } catch (err) {
+      setError(err.message || 'Could not open this pack.');
+    } finally {
+      setLoading(false);
+    }
+  }, [packId]);
+
+  useEffect(() => {
+    load();
+    api
+      .get('/api/attempts/mine')
+      .then((s) => setServerStars(s.totals?.stars ?? 0))
+      .catch(() => {});
+  }, [load]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(advanceTimer.current);
+      stopSpeaking();
+    },
+    []
+  );
+
+  const card = cards[index];
+
+  // SKELETON audio: a fresh Audio object per tap, no pre-loading, no measurement.
+  // WP2 replaces this with client/src/audio/player.js (pre-loaded Map + performance marks).
+  async function handlePlay(opts = {}) {
+    if (!card) return;
+    try {
+      const audio = new Audio(card.audioFile);
+      audio.playbackRate = opts.rate || 1;
+      await audio.play();
+    } catch (err) {
+      console.warn('[SayIt] could not play clip:', err?.message);
+    }
+  }
+
+  async function handleAttempt({ correct }) {
+    if (!card || busy) return;
+
+    // SKELETON persistence: a direct POST. If the network is down the attempt is lost.
+    // WP3 replaces this with the IndexedDB outbox (record locally first, sync on reconnect).
+    try {
+      await api.post('/api/attempts', { cardId: card.id, correct, latencyMs: null });
+      setSaveError(false);
+    } catch (err) {
+      console.warn('[SayIt] attempt was not saved:', err?.message);
+      setSaveError(true);
+    }
+
+    if (!correct) {
+      speak('Almost! Try again.');
+      return;
+    }
+
+    // Reward: star + chime, then move to the next card.
+    setBusy(true);
+    setEarned((n) => n + 1);
+    try {
+      const chime = new Audio('/audio/chime.wav');
+      await chime.play();
+    } catch {
+      /* a missing chime must never break the reward */
+    }
+    speak('Well done!');
+
+    const isLast = index >= cards.length - 1;
+    clearTimeout(advanceTimer.current);
+    advanceTimer.current = setTimeout(() => {
+      if (isLast) {
+        navigate('/stars', { state: { earned: earned + 1, packTitle: pack?.title }, replace: true });
+        return;
+      }
+      setIndex((i) => i + 1);
+      setBusy(false);
+    }, 1500);
+  }
+
+  const stars = serverStars + earned;
+
+  return (
+    <div className="child-shell">
+      <ChildHeader stars={stars} />
+
+      <main className="child-main play-main">
+        <div className="play-top">
+          <Link to="/packs" className="btn btn--ghost tap play-back" aria-label="Back to the packs">
+            <span aria-hidden="true">←</span> Packs
+          </Link>
+          {pack && (
+            <h1 className="play-title">
+              <span className="play-title__emoji" aria-hidden="true">
+                {pack.emoji}
+              </span>
+              <span>{pack.title}</span>
+            </h1>
+          )}
+          {cards.length > 0 && (
+            <p className="play-progress" aria-live="polite">
+              Card {Math.min(index + 1, cards.length)} of {cards.length}
+            </p>
+          )}
+        </div>
+
+        {cards.length > 0 && (
+          <div className="progress-dots" aria-hidden="true">
+            {cards.map((c, i) => (
+              <span key={c.id} className={`progress-dot ${i < index ? 'is-done' : ''} ${i === index ? 'is-now' : ''}`} />
+            ))}
+          </div>
+        )}
+
+        {error && (
+          <p className="notice notice--warn" role="alert">
+            {error}
+          </p>
+        )}
+        {loading && <p className="notice">Getting the cards ready…</p>}
+
+        {!loading && !error && card && (
+          <section className="card play-card" aria-label={`${pack?.title} card ${index + 1}`}>
+            <ActivityRenderer card={card} onPlay={handlePlay} onAttempt={handleAttempt} busy={busy} />
+          </section>
+        )}
+
+        {saveError && (
+          <p className="notice notice--warn" role="status">
+            ⚠️ That attempt could not reach the server. Offline saving arrives with WP3.
+          </p>
+        )}
+      </main>
+
+      <StarBurst show={busy} message="You did it!" stars={1} />
+    </div>
+  );
+}

@@ -13,6 +13,8 @@ import attemptRoutes from './routes/attempts.js';
 import teacherRoutes from './routes/teacher.js';
 import { query } from './db/pool.js';
 import { errorBody } from './lib/errors.js';
+import parentRoutes from './routes/parent.js';
+import adminRoutes from './routes/admin.js';
 
 const app = express();
 
@@ -56,6 +58,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/packs', packRoutes);
 app.use('/api/attempts', attemptRoutes);
 app.use('/api/teacher', teacherRoutes);
+app.use('/api/parent', parentRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Unknown route -> same JSON shape as everything else.
 app.use((req, res) => {

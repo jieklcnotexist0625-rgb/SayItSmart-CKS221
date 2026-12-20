@@ -5,6 +5,8 @@ import Play from './pages/Play.jsx';
 import Stars from './pages/Stars.jsx';
 import Teacher from './pages/Teacher.jsx';
 import Report from './pages/Report.jsx';
+import Parent from './pages/Parent.jsx';
+import Admin from './pages/Admin.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 
 function NotFound() {
@@ -69,6 +71,24 @@ export default function App() {
         element={
           <ProtectedRoute roles={['teacher', 'admin']}>
             <Report />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* WP5 parent & admin routes */}
+      <Route
+        path="/parent"
+        element={
+          <ProtectedRoute roles={['parent']}>
+            <Parent />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute roles={['admin']}>
+            <Admin />
           </ProtectedRoute>
         }
       />

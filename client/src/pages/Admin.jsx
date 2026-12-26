@@ -1,7 +1,7 @@
 // WP5 — Security & role-based access (Seah Xin Yi, branch wp5-security).
 // Admin overview page showing accounts and table counts.
 import { useEffect, useState } from 'react';
-import { AdultHeader } from '../components/AdultHeader.jsx';
+import AdultHeader from '../components/AdultHeader.jsx';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 

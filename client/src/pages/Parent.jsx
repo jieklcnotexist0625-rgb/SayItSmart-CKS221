@@ -1,7 +1,7 @@
 // WP5 — Security & role-based access (Seah Xin Yi, branch wp5-security).
 // Read-only parent summary page scoped to the signed-in parent's linked child(ren).
 import { useEffect, useState } from 'react';
-import { AdultHeader } from '../components/AdultHeader.jsx';
+import AdultHeader from '../components/AdultHeader.jsx';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -11,7 +11,9 @@ export default function Parent() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const session = JSON.parse(localStorage.getItem('sayit.session') || '{}');
+    const token = session.token || null;
+
     fetch(`${API_BASE}/api/parent/summary`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })

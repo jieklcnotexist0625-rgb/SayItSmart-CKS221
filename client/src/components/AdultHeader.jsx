@@ -39,7 +39,7 @@ export default function AdultHeader({ active = '' }) {
       <div className="adult-header__user">
         <span className="user-chip">
           <span className="user-chip__role">{roleLabel}</span>
-          <span className="user-chip__name">{user?.name}</span>
+          <span className="user-chip__name">{user?.displayName || user?.name}</span>
         </span>
         <button type="button" className="btn btn--small btn--ghost" onClick={handleSignOut}>
           Sign out

@@ -33,21 +33,26 @@ branches. The full team build is the sum of the PRs listed in `docs/handoff/READ
 | `client/vite.config.js` | no PWA block yet → `vite-plugin-pwa` service worker | Gabriel Gan (WP3) | [WP3](docs/handoff/WP3_gabriel_gan.md) |
 | parent / admin routes and pages | do not exist yet | Seah Xin Yi (WP5) | [WP5](docs/handoff/WP5_seah_xin_yi.md) |
 
-## Run it
+## Run it (follow this order)
 
-Prerequisites: **Node.js 20+** and **PostgreSQL 14+** — or no PostgreSQL at all, using the embedded helper.
+Prerequisites: **Node.js 20+**. You do **not** need to install PostgreSQL — `npm run db:start` runs an
+embedded PostgreSQL 18 on port **5433**, and `.env.example` already points to port 5433 by default.
 
 ```bash
-# Terminal 1 — database (only if you do not have PostgreSQL running)
-cd server && npm install && npm run db:start        # embedded PostgreSQL 18 on :5433, UTF-8 DB
+# Terminal 1 — embedded database (keep this window open)
+cd server && npm install && npm run db:start        # PostgreSQL 18 on :5433, creates UTF-8 DB sayit_smart
 
-# Terminal 2 — API
-cd server && npm install && cp .env.example .env    # Option B: uncomment the 5433 lines in .env
-npm run db:seed && npm run dev                      # http://localhost:4000
+# Terminal 2 — seed FIRST, then start the API (must be a NEW terminal so Terminal 1 stays running)
+cd server
+cp .env.example .env                                # Windows cmd: copy .env.example .env
+npm run db:seed                                     # drops/creates 5 tables + 4 demo accounts (must print "database seeded")
+npm run dev                                         # API on http://localhost:4000
 
 # Terminal 3 — client
 cd client && npm install && npm run dev             # http://localhost:5173
 ```
+
+Then check `http://localhost:4000/api/health` in the browser — it must say `"status":"ok"` before anyone tries to sign in.
 
 Production build (no service worker on this branch yet — WP3 adds it):
 
@@ -55,14 +60,24 @@ Production build (no service worker on this branch yet — WP3 adds it):
 cd client && npm run build && npm run preview       # http://localhost:4173
 ```
 
-### Demo accounts
+**Using your own installed PostgreSQL instead of the embedded one?** Create an empty UTF-8 database named
+`sayit_smart` first (`schema.sql` creates tables, NOT the database itself), switch `.env` to Option A (port 5432
+and your password), then re-run `npm run db:seed`.
 
-| Role | Sign in | Notes |
+### Demo accounts on `main` (before the WP5 PR is merged)
+
+Sign in with the **"Grown-ups"** username/password form on the right (children use the avatar buttons on the left).
+
+| Role | Sign in | What you should see on `main` right now |
 | --- | --- | --- |
-| **Child** | Tap **Aisyah** → picture PIN **🍎 ⭐ 🐱** (apple, star, cat) | Danish: 🍌 ☀️ ⚽ · Mei Ling: ⭐ 🍎 ☀️ |
-| **Teacher** | `cikgu.siti` / `Teach@123` | Dashboard + printable report |
-| **Parent** | `ibu.aisyah` / `Parent@123` | Parent page arrives with WP5 |
-| **Administrator** | `admin` / `Admin@123` | Admin page arrives with WP5 |
+| **Child** | Tap **Aisyah** → picture PIN **🍎 ⭐ 🐱** (apple, star, cat) | Pack list → card → star. Danish: 🍌 ☀️ ⚽ (`1-4-5`) · Mei Ling: ⭐ 🍎 ☀️ (`2-0-4`) |
+| **Teacher** | `cikgu.siti` / `Teach@123` | Teacher dashboard + printable child report — fully working |
+| **Parent** | `ibu.aisyah` / `Parent@123` | **Parent account verified** placeholder screen — the real read-only summary page arrives with WP5 PR #1 |
+| **Administrator** | `admin` / `Admin@123` | Lands on the **Teacher dashboard** (the dedicated `/admin` page and nav link arrive with WP5 PR #1 — clicking "Admin" in the header on `main` still 404s) |
+
+**Troubleshooting when switching accounts or branches:**
+- The session is saved in `localStorage` key `sayit.session`. If you get stuck on a 404 or see 401 errors after switching between `main` and a teammate's branch (JWT tokens vs `skeleton-` tokens), open DevTools → Console and run `localStorage.clear()`, then reload — or just use a **separate Incognito window per demo account**.
+- "The tablet cannot reach the learning server yet" (no child avatars shown) or `500 INTERNAL_ERROR` on login almost always means either `.env` was missing / pointed at port 5432 while the DB runs on 5433, or `npm run db:seed` was never run.
 
 The PIN pad order is 🍎 🍌 ⭐ 🐱 ☀️ ⚽ (indices 0–5); a PIN is three taps in order.
 

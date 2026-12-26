@@ -5,6 +5,8 @@ import Play from './pages/Play.jsx';
 import Stars from './pages/Stars.jsx';
 import Teacher from './pages/Teacher.jsx';
 import Report from './pages/Report.jsx';
+import Parent from './pages/Parent.jsx';
+import Admin from './pages/Admin.jsx';
 import AdultHeader from './components/AdultHeader.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { useAuth } from './context/AuthContext.jsx';
@@ -108,12 +110,20 @@ export default function App() {
         }
       />
 
-      {/* Parent placeholder until WP5 merges its <Parent /> page */}
+      {/* WP5 parent & admin routes */}
       <Route
         path="/parent"
         element={
           <ProtectedRoute roles={['parent']}>
-            <ParentPlaceholder />
+            <Parent />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute roles={['admin']}>
+            <Admin />
           </ProtectedRoute>
         }
       />

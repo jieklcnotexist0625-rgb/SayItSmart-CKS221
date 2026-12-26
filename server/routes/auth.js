@@ -1,13 +1,11 @@
-// SKELETON placeholder — owner: Seah Xin Yi (WP5, branch wp5-security).
-// This is the leader's throwaway login so the WP1 screens can be clicked through:
-// the "token" is just "skeleton-<userId>" — not signed, not expiring, not production.
-// Replace this file with the real thing: POST /login (bcrypt + JWT carrying the role),
-// POST /child-login (picture PIN -> JWT), GET /children, GET /me.
+// WP5 — Security & role-based access (Seah Xin Yi, branch wp5-security).
+// Authentication routes: POST /login (bcrypt + JWT), POST /child-login (picture PIN -> JWT),
+// GET /children (public avatars), and GET /me.
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { query } from '../db/pool.js';
 import { errorBody } from '../lib/errors.js';
-import { authenticate, signSkeletonToken } from '../middleware/auth.js';
+import { authenticate, signToken } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -37,9 +35,16 @@ router.post('/login', async (req, res) => {
   if (user.role === 'child') {
     return res.status(403).json(errorBody('PICTURE_PIN_REQUIRED', 'Children sign in with their picture PIN.'));
   }
+  const userPayload = {
+    id: user.id,
+    username: user.username,
+    role: user.role,
+    displayName: user.display_name,
+    childId: null,
+  };
   return res.json({
-    token: signSkeletonToken(user.id),
-    user: { id: user.id, username: user.username, role: user.role, displayName: user.display_name },
+    token: signToken(userPayload),
+    user: userPayload,
   });
 });
 
@@ -58,16 +63,17 @@ router.post('/child-login', async (req, res) => {
   if (!child || !ok) {
     return res.status(401).json(errorBody('INVALID_PIN', "That is not quite right. Let's try again."));
   }
+  const userPayload = {
+    id: child.user_id ?? 0,
+    username: null,
+    role: 'child',
+    displayName: child.display_name,
+    childId: child.id,
+    avatar: child.avatar,
+  };
   return res.json({
-    token: signSkeletonToken(child.user_id ?? 0),
-    user: {
-      id: child.user_id ?? 0,
-      username: null,
-      role: 'child',
-      displayName: child.display_name,
-      childId: child.id,
-      avatar: child.avatar,
-    },
+    token: signToken(userPayload),
+    user: userPayload,
   });
 });
 

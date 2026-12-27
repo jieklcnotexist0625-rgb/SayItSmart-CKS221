@@ -1,36 +1,45 @@
-// SKELETON placeholder — owner: Seah Xin Yi (WP5, branch wp5-security).
-// Resolves the leader's throwaway "skeleton-<userId>" token into req.user.
-// Replace with JWT verification (jsonwebtoken) and a role claim + expiry.
-import { query } from '../db/pool.js';
+// WP5 — Security & role-based access (Seah Xin Yi, branch wp5-security).
+// Verifies JWT Bearer tokens and attaches { id, role, name, childId } to req.user.
+import jwt from 'jsonwebtoken';
 import { errorBody } from '../lib/errors.js';
 
-export function signSkeletonToken(userId) {
-  return `skeleton-${userId}`;
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-change-me-in-env';
+const JWT_EXPIRES_IN = '12h';
+
+export function signToken(user) {
+  return jwt.sign(
+    {
+      sub: user.id,
+      role: user.role,
+      name: user.displayName ?? user.name,
+      childId: user.childId ?? null,
+    },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
+  );
 }
 
-export async function authenticate(req, res, next) {
+export function authenticate(req, res, next) {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
-  if (scheme !== 'Bearer' || !token || !token.startsWith('skeleton-')) {
+  if (scheme !== 'Bearer' || !token) {
     return res
       .status(401)
       .json(errorBody('UNAUTHENTICATED', 'Sign in first: send an Authorization: Bearer <token> header.'));
   }
-  const userId = Number(token.slice('skeleton-'.length));
-  const { rows } = await query(
-    `SELECT u.id, u.role, u.display_name, c.id AS child_id
-     FROM users u LEFT JOIN children c ON c.user_id = u.id
-     WHERE u.id = $1`,
-    [userId]
-  );
-  if (!rows[0]) {
-    return res.status(401).json(errorBody('INVALID_TOKEN', 'That session is not valid. Sign in again.'));
+
+  try {
+    const payload = jwt.verify(token, JWT_SECRET);
+    req.user = {
+      id: payload.sub,
+      role: payload.role,
+      name: payload.name,
+      childId: payload.childId ?? null,
+    };
+    return next();
+  } catch {
+    return res
+      .status(401)
+      .json(errorBody('INVALID_TOKEN', 'That session is invalid or expired. Sign in again.'));
   }
-  req.user = {
-    id: rows[0].id,
-    role: rows[0].role,
-    name: rows[0].display_name,
-    childId: rows[0].child_id ?? null,
-  };
-  return next();
 }

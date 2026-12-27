@@ -9,11 +9,13 @@
 import Flashcard from './Flashcard.jsx';
 import Matching from './Matching.jsx';
 import ListenChoose from './ListenChoose.jsx';
+import TraceWord from './TraceWord.jsx';
 
 export const ACTIVITIES = {
   flashcard: Flashcard,
   matching: Matching,
   'listen-choose': ListenChoose,
+  'trace-word': TraceWord,
 };
 
 export function getActivity(type) {

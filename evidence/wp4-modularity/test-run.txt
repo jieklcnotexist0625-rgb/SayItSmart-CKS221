@@ -1,0 +1,15 @@
+﻿
+> sayit-smart-client@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/ZY/WP4_CKS221/SayItSmart-CKS221/client
+
+ ✓ tests/registry.test.js (5 tests) 34ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  01:57:33
+   Duration  4.48s (transform 61%, import 29%, worker 8%, tests 3%)
+
+

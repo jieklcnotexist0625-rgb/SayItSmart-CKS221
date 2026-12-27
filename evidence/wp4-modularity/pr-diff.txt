@@ -1,0 +1,24 @@
+﻿$ git diff --stat main...HEAD
+ client/src/activities/TraceWord.jsx | 167 ++++++++++++++++++++++++++++++++++++
+ client/src/activities/registry.js   |   2 +
+ 2 files changed, 169 insertions(+)
+
+$ git diff main...HEAD -- client/src/activities/registry.js
+diff --git a/client/src/activities/registry.js b/client/src/activities/registry.js
+index dfd8de0..955b461 100644
+--- a/client/src/activities/registry.js
++++ b/client/src/activities/registry.js
+@@ -9,11 +9,13 @@
+ import Flashcard from './Flashcard.jsx';
+ import Matching from './Matching.jsx';
+ import ListenChoose from './ListenChoose.jsx';
++import TraceWord from './TraceWord.jsx';
+ 
+ export const ACTIVITIES = {
+   flashcard: Flashcard,
+   matching: Matching,
+   'listen-choose': ListenChoose,
++  'trace-word': TraceWord,
+ };
+ 
+ export function getActivity(type) {

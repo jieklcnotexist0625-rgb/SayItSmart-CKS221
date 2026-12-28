@@ -5,6 +5,9 @@ import StarBurst from '../components/StarBurst.jsx';
 import ActivityRenderer from '../activities/ActivityRenderer.jsx';
 import { api } from '../api/client.js';
 import { speakPrompt, stopSpeaking } from '../lib/speech.js';
+import { CHIME_SRC, playChime, playFromTap } from '../audio/player.js';
+import { preloadClips } from '../audio/preload.js';
+import { recordTrial } from '../lib/trials.js';
 
 // WP1 — the card (play) screen. One action at a time: hear the word, say it, get a star.
 //
@@ -27,8 +30,10 @@ export default function Play() {
   const [earned, setEarned] = useState(0);
   const [serverStars, setServerStars] = useState(0);
   const [saveError, setSaveError] = useState(false);
+  const [lastLatencyMs, setLastLatencyMs] = useState(null);
 
   const advanceTimer = useRef(null);
+  const lastLatencyRef = useRef(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -65,16 +70,30 @@ export default function Play() {
 
   const card = cards[index];
 
-  // SKELETON audio: a fresh Audio object per tap, no pre-loading, no measurement.
-  // WP2 replaces this with client/src/audio/player.js (pre-loaded Map + performance marks).
+  useEffect(() => {
+    lastLatencyRef.current = null;
+    setLastLatencyMs(null);
+  }, [card?.id]);
+
+  useEffect(() => {
+    if (cards.length === 0) return;
+    preloadClips([...cards.map((c) => c.audioFile).filter(Boolean), CHIME_SRC]);
+  }, [cards]);
+
   async function handlePlay(opts = {}) {
     if (!card) return;
+    const rate = opts.rate || 1;
     try {
-      const audio = new Audio(card.audioFile);
-      audio.playbackRate = opts.rate || 1;
-      await audio.play();
+      const latencyMs = await playFromTap(card.id, card.audioFile, { rate });
+      lastLatencyRef.current = latencyMs;
+      setLastLatencyMs(latencyMs);
+      if (rate === 1) {
+        recordTrial({ cardId: card.id, word: card.word, latencyMs });
+      }
     } catch (err) {
-      console.warn('[SayIt] could not play clip:', err?.message);
+      if (err?.name !== 'AbortError') {
+        console.warn('[SayIt] could not play clip:', err?.message);
+      }
     }
   }
 
@@ -84,7 +103,7 @@ export default function Play() {
     // SKELETON persistence: a direct POST. If the network is down the attempt is lost.
     // WP3 replaces this with the IndexedDB outbox (record locally first, sync on reconnect).
     try {
-      await api.post('/api/attempts', { cardId: card.id, correct, latencyMs: null });
+      await api.post('/api/attempts', { cardId: card.id, correct, latencyMs: lastLatencyRef.current });
       setSaveError(false);
     } catch (err) {
       console.warn('[SayIt] attempt was not saved:', err?.message);
@@ -99,12 +118,7 @@ export default function Play() {
     // Reward: star + chime, then move to the next card.
     setBusy(true);
     setEarned((n) => n + 1);
-    try {
-      const chime = new Audio('/audio/chime.wav');
-      await chime.play();
-    } catch {
-      /* a missing chime must never break the reward */
-    }
+    await playChime();
     speakPrompt('wellDone');
 
     const isLast = index >= cards.length - 1;
@@ -164,6 +178,12 @@ export default function Play() {
           <section className="card play-card" aria-label={`${pack?.title} card ${index + 1}`}>
             <ActivityRenderer card={card} onPlay={handlePlay} onAttempt={handleAttempt} busy={busy} />
           </section>
+        )}
+
+        {lastLatencyMs !== null && (
+          <p className="latency-chip" role="status" aria-live="polite">
+            ⚡ tap → sound {lastLatencyMs} ms
+          </p>
         )}
 
         {saveError && (

@@ -4,6 +4,8 @@ import ChildHeader from '../components/ChildHeader.jsx';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { speakPrompt } from '../lib/speech.js';
+import { CHIME_SRC } from '../audio/player.js';
+import { preloadClips } from '../audio/preload.js';
 
 const ACTIVITY_LABEL = {
   flashcard: 'Flashcards',
@@ -22,6 +24,7 @@ export default function Packs() {
   const [stars, setStars] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [soundProgress, setSoundProgress] = useState({ done: 0, total: 0 });
 
   const load = useCallback(async () => {
     try {
@@ -40,6 +43,32 @@ export default function Packs() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (packs.length === 0) return;
+    let cancelled = false;
+
+    (async () => {
+      const cardLists = await Promise.all(
+        packs.map((p) =>
+          api
+            .get(`/api/packs/${p.id}/cards`)
+            .then((r) => r.cards || [])
+            .catch(() => [])
+        )
+      );
+      if (cancelled) return;
+
+      const sources = [...cardLists.flat().map((c) => c.audioFile).filter(Boolean), CHIME_SRC];
+      await preloadClips(sources, ({ done, total }) => {
+        if (!cancelled) setSoundProgress({ done, total });
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [packs]);
+
   return (
     <div className="child-shell">
       <ChildHeader stars={stars} />
@@ -55,6 +84,14 @@ export default function Packs() {
             <span aria-hidden="true">🔊</span> Hear the question
           </button>
         </section>
+
+        <p className="sounds-status" role="status" aria-live="polite">
+          {soundProgress.total > 0
+            ? soundProgress.done < soundProgress.total
+              ? `🎧 Getting sounds ready… ${soundProgress.done}/${soundProgress.total}`
+              : '🎧 All sounds are ready'
+            : ''}
+        </p>
 
         {error && (
           <p className="notice notice--warn" role="alert">

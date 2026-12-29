@@ -16,6 +16,12 @@ controls under 96 px).
 | 7 | Text contrast and focus visibility | **Pass** | axe-core color-contrast rule: 0 violations; 4 px navy focus ring (`:focus-visible`) on every control |
 | 8 | Screen-reader labels on every control | **Pass** | axe-core: 0 violations; emoji-only buttons carry an `aria-label` (e.g. "apple", "I am Aisyah"); `role="status"` live regions announce stars and sync state |
 
+## Narrator pass (2026-12-29)
+
+Windows Narrator (Win + Ctrl + Enter) over the sign-in screen (avatar buttons, picture PIN pad,
+"Hear the question") and one flashcard (picture card, Replay, Slow, "I said it!"): every control was
+announced with its purpose and label. No confusing or unlabelled items found.
+
 ## Lighthouse accessibility
 
 `lighthouse.png` — Chrome DevTools → Lighthouse → Accessibility on the running app: **100 / 100**
@@ -28,6 +34,5 @@ no separate before/after pair.
 (production build `http://localhost:4173`): computed size **727.22 × 96 px** — height 96 px meets the
 ≥ 96 × 96 px requirement (WCAG 2.5.5).
 
-## Still to collect on this machine / tablet (leader's remaining WP1 evidence)
-
-- **Narrator pass** (Win+Ctrl+Enter) over the sign-in and one card; note anything confusing here.
+All WP1 evidence items for this folder are complete: `axe-report.md`, `lighthouse.png`,
+`targets.png`, this checklist, and the screen captures in `../screens/`.

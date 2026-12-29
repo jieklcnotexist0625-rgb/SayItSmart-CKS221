@@ -16,7 +16,7 @@ All five work packages are merged into `main`; the evidence below is the final s
 `screens/07-teacher.png` and `screens/08-report.png` come from the same `getChildSummary()` query in
 `server/routes/teacher.js`, so the dashboard row and the printed report always show the same numbers.
 
-## Still to add to `wp1-usability/` (leader)
+## WP1 evidence status
 
-The narrator-pass notes in `checklist.md` — see `wp1-usability/checklist.md` for the steps.
-`lighthouse.png` (Accessibility **100/100**) and `targets.png` (727.22 × 96 px) are already captured.
+Complete: `axe-report.md`, `lighthouse.png` (Accessibility **100/100**), `targets.png`
+("I said it!" button 727.22 × 96 px), `checklist.md` (including the narrator pass) and `screens/`.

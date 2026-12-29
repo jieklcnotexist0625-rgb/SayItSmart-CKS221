@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ChildHeader from '../components/ChildHeader.jsx';
-import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSync } from '../context/SyncContext.jsx';
+import { fetchCards, fetchMySummary, fetchPacks } from '../lib/data.js';
 import { speakPrompt } from '../lib/speech.js';
 import { CHIME_SRC } from '../audio/player.js';
 import { preloadClips } from '../audio/preload.js';
@@ -18,30 +19,34 @@ const ACTIVITY_LABEL = {
 // WP3 (Gabriel Gan) adds the offline cache fallback + sync pill to the header.
 export default function Packs() {
   const { user } = useAuth();
+  const childId = user?.childId ?? user?.id ?? 'me';
+  const { pendingStars, revision } = useSync();
   const navigate = useNavigate();
 
   const [packs, setPacks] = useState([]);
   const [stars, setStars] = useState(0);
+  const [fromCache, setFromCache] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [soundProgress, setSoundProgress] = useState({ done: 0, total: 0 });
 
   const load = useCallback(async () => {
     try {
-      const [packRes, summary] = await Promise.all([api.get('/api/packs'), api.get('/api/attempts/mine')]);
+      const [packRes, summary] = await Promise.all([fetchPacks(), fetchMySummary(childId)]);
       setPacks(packRes.packs);
       setStars(summary.totals?.stars ?? 0);
+      setFromCache(Boolean(packRes.fromCache || summary.fromCache));
       setError('');
     } catch (err) {
       setError(err.message || 'Could not load the activity packs.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [childId]);
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, revision]);
 
   useEffect(() => {
     if (packs.length === 0) return;
@@ -50,8 +55,7 @@ export default function Packs() {
     (async () => {
       const cardLists = await Promise.all(
         packs.map((p) =>
-          api
-            .get(`/api/packs/${p.id}/cards`)
+          fetchCards(p.id)
             .then((r) => r.cards || [])
             .catch(() => [])
         )
@@ -71,7 +75,7 @@ export default function Packs() {
 
   return (
     <div className="child-shell">
-      <ChildHeader stars={stars} />
+      <ChildHeader stars={stars + pendingStars} />
       <main className="child-main">
         <section className="hello">
           <h1 className="hello__title">Hello, {user?.displayName}! 👋</h1>
@@ -92,6 +96,12 @@ export default function Packs() {
               : '🎧 All sounds are ready'
             : ''}
         </p>
+
+        {fromCache && (
+          <p className="notice" role="status">
+            📴 Showing saved packs from this tablet (offline).
+          </p>
+        )}
 
         {error && (
           <p className="notice notice--warn" role="alert">

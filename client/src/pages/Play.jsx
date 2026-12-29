@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import ChildHeader from '../components/ChildHeader.jsx';
 import StarBurst from '../components/StarBurst.jsx';
 import ActivityRenderer from '../activities/ActivityRenderer.jsx';
-import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useSync } from '../context/SyncContext.jsx';
+import { fetchCards, fetchMySummary } from '../lib/data.js';
 import { speakPrompt, stopSpeaking } from '../lib/speech.js';
 import { CHIME_SRC, playChime, playFromTap } from '../audio/player.js';
 import { preloadClips } from '../audio/preload.js';
@@ -20,16 +22,19 @@ import { recordTrial } from '../lib/trials.js';
 export default function Play() {
   const { packId } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const childId = user?.childId ?? user?.id ?? 'me';
+  const { online, pendingStars, revision, recordAttempt } = useSync();
 
   const [pack, setPack] = useState(null);
   const [cards, setCards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fromCache, setFromCache] = useState(false);
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [earned, setEarned] = useState(0);
   const [serverStars, setServerStars] = useState(0);
-  const [saveError, setSaveError] = useState(false);
   const [lastLatencyMs, setLastLatencyMs] = useState(null);
 
   const advanceTimer = useRef(null);
@@ -39,12 +44,12 @@ export default function Play() {
     setLoading(true);
     setError('');
     try {
-      const data = await api.get(`/api/packs/${packId}/cards`);
+      const data = await fetchCards(packId);
       setPack(data.pack);
       setCards(data.cards);
+      setFromCache(Boolean(data.fromCache));
       setIndex(0);
       setEarned(0);
-      setSaveError(false);
     } catch (err) {
       setError(err.message || 'Could not open this pack.');
     } finally {
@@ -54,11 +59,13 @@ export default function Play() {
 
   useEffect(() => {
     load();
-    api
-      .get('/api/attempts/mine')
+  }, [load]);
+
+  useEffect(() => {
+    fetchMySummary(childId)
       .then((s) => setServerStars(s.totals?.stars ?? 0))
       .catch(() => {});
-  }, [load]);
+  }, [childId, revision]);
 
   useEffect(
     () => () => {
@@ -100,15 +107,13 @@ export default function Play() {
   async function handleAttempt({ correct }) {
     if (!card || busy) return;
 
-    // SKELETON persistence: a direct POST. If the network is down the attempt is lost.
-    // WP3 replaces this with the IndexedDB outbox (record locally first, sync on reconnect).
-    try {
-      await api.post('/api/attempts', { cardId: card.id, correct, latencyMs: lastLatencyRef.current });
-      setSaveError(false);
-    } catch (err) {
-      console.warn('[SayIt] attempt was not saved:', err?.message);
-      setSaveError(true);
-    }
+    // WP3: record to IndexedDB outbox first, sync in background.
+    await recordAttempt({
+      card,
+      packId: pack?.id ?? Number(packId),
+      correct,
+      latencyMs: lastLatencyRef.current,
+    });
 
     if (!correct) {
       speakPrompt('almost');
@@ -133,7 +138,7 @@ export default function Play() {
     }, 1500);
   }
 
-  const stars = serverStars + earned;
+  const stars = serverStars + pendingStars;
 
   return (
     <div className="child-shell">
@@ -167,6 +172,12 @@ export default function Play() {
           </div>
         )}
 
+        {(!online || fromCache) && (
+          <p className="notice" role="status">
+            📴 Offline mode — your stars are saved on this tablet and will sync automatically.
+          </p>
+        )}
+
         {error && (
           <p className="notice notice--warn" role="alert">
             {error}
@@ -183,12 +194,6 @@ export default function Play() {
         {lastLatencyMs !== null && (
           <p className="latency-chip" role="status" aria-live="polite">
             ⚡ tap → sound {lastLatencyMs} ms
-          </p>
-        )}
-
-        {saveError && (
-          <p className="notice notice--warn" role="status">
-            ⚠️ That attempt could not reach the server. Offline saving arrives with WP3.
           </p>
         )}
       </main>

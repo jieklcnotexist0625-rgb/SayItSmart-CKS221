@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ChildHeader from '../components/ChildHeader.jsx';
-import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSync } from '../context/SyncContext.jsx';
+import { fetchMySummary } from '../lib/data.js';
 
 const BADGES = [
   { id: 'first', emoji: '🌟', label: 'First star', need: 1 },
@@ -15,31 +16,42 @@ const BADGES = [
 // WP3 (Gabriel Gan) adds the offline cache + stars still waiting in the outbox.
 export default function Stars() {
   const { user } = useAuth();
+  const childId = user?.childId ?? user?.id ?? 'me';
+  const { outbox, pendingStars, revision } = useSync();
   const location = useLocation();
   const earned = location.state?.earned ?? 0;
   const packTitle = location.state?.packTitle;
 
   const [summary, setSummary] = useState({ totals: { stars: 0, attempts: 0 }, recent: [] });
+  const [fromCache, setFromCache] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    api
-      .get('/api/attempts/mine')
+    fetchMySummary(childId)
       .then((data) => {
-        if (!cancelled) setSummary(data);
+        if (!cancelled) {
+          setSummary(data);
+          setFromCache(Boolean(data.fromCache));
+        }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [childId, revision]);
 
-  const total = summary.totals?.stars ?? 0;
+  const total = (summary.totals?.stars ?? 0) + pendingStars;
 
-  const recentStars = (summary.recent || [])
+  const pendingCards = [...outbox]
+    .reverse()
+    .filter((a) => a.correct !== false)
+    .map((a) => ({ key: a.clientAttemptId, emoji: a.image || '⭐', word: a.word || 'Card' }));
+
+  const serverCards = (summary.recent || [])
     .filter((a) => a.correct)
-    .slice(0, 12)
     .map((a) => ({ key: a.id, emoji: a.image, word: a.word }));
+
+  const recentStars = [...pendingCards, ...serverCards].slice(0, 12);
 
   return (
     <div className="child-shell">
@@ -48,6 +60,12 @@ export default function Stars() {
         {earned > 0 && (
           <p className="finish-banner" role="status">
             🎉 You finished {packTitle ? `${packTitle}` : 'the pack'}! You earned {earned} new star{earned > 1 ? 's' : ''}.
+          </p>
+        )}
+
+        {fromCache && (
+          <p className="notice" role="status">
+            📴 Showing saved stars from this tablet (offline).
           </p>
         )}
 

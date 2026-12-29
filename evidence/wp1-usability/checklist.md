@@ -16,12 +16,14 @@ controls under 96 px).
 | 7 | Text contrast and focus visibility | **Pass** | axe-core color-contrast rule: 0 violations; 4 px navy focus ring (`:focus-visible`) on every control |
 | 8 | Screen-reader labels on every control | **Pass** | axe-core: 0 violations; emoji-only buttons carry an `aria-label` (e.g. "apple", "I am Aisyah"); `role="status"` live regions announce stars and sync state |
 
+## Lighthouse accessibility
+
+`lighthouse.png` — Chrome DevTools → Lighthouse → Accessibility on the running app: **100 / 100**
+(no automated accessibility failures). One capture is kept because no fixes were needed, so there is
+no separate before/after pair.
+
 ## Still to collect on this machine / tablet (leader's remaining WP1 evidence)
 
-- **Lighthouse accessibility score** — Chrome DevTools → Lighthouse → Accessibility on the production
-  build. Save `lighthouse-before.png` here, fix anything it flags, save `lighthouse-after.png`, and
-  put the score into the submission's `[__]/100` placeholder. (axe-core is 0 violations; Lighthouse
-  is the score the marker expects to see.)
 - **`targets.png`** — Chrome → Inspect (Ctrl+Shift+C) on a pack card or the "I said it!" button,
   showing the computed width × height ≥ 96 px.
 - **Narrator pass** (Win+Ctrl+Enter) over the sign-in and one card; note anything confusing here.

@@ -14,13 +14,17 @@ all run together. The original per-member instructions in `docs/handoff/` are ke
 
 ## Team and ownership
 
-| Member | Matric | Work package | Quality attribute | Principal artefacts |
-| --- | --- | --- | --- | --- |
-| **Lim Chin Jiek** (Leader) | 24304094 | WP1 + backend foundation + integration | Usability & accessibility | `server/db/*`, `server/app.js`, `server/routes/teacher.js`; `SignIn`, `Packs`, `Play`, `Stars`, `Teacher`, `Report`; shared shell, theme, audio assets; release & integration |
-| **Chiew Yee Fan** | 25100545 | WP2 Performance | Performance (tap → sound under 100 ms) | `client/src/audio/player.js`, `preload.js`, `client/src/lib/trials.js`, latency chip, pre-load hooks in `Packs.jsx` / `Play.jsx` |
-| **Gabriel Gan Heng Qing** | 24304331 | WP3 Fault tolerance & offline | Offline resilience | `client/src/offline/*`, `SyncContext`, `SyncPill`, PWA/Workbox config in `vite.config.js`, idempotent `server/routes/attempts.js` |
-| **Lim Zhi Ying** | 24304721 | WP4 Modularity & extensibility | Modularity | `client/src/activities/registry.js` + `Flashcard`, `Matching`, `ListenChoose`, `TraceWord`; card descriptor in `server/routes/packs.js`; `client/tests/registry.test.js` |
-| **Seah Xin Yi** | 24304524 | WP5 Security & role-based access | Security | JWT + bcrypt auth (`server/routes/auth.js`, `server/middleware/*`), parent & admin routes/pages, `server/tests/api.test.js` |
+| Member | GitHub account | Matric | Work package | Quality attribute | Principal artefacts |
+| --- | --- | --- | --- | --- | --- |
+| **Lim Chin Jiek** (Leader) | `jieklcnotexist0625-rgb` (personal) · `Jacklcdying` (USM) | 24304094 | WP1 + backend foundation + integration | Usability & accessibility | `server/db/*`, `server/app.js`, `server/routes/teacher.js`; `SignIn`, `Packs`, `Play`, `Stars`, `Teacher`, `Report`; shared shell, theme, audio assets; release & integration |
+| **Chiew Yee Fan** | `Fake1Doge` | 25100545 | WP2 Performance | Performance (tap → sound under 100 ms) | `client/src/audio/player.js`, `preload.js`, `client/src/lib/trials.js`, latency chip, pre-load hooks in `Packs.jsx` / `Play.jsx` |
+| **Gabriel Gan Heng Qing** | `ZeroG-siuu` | 24304331 | WP3 Fault tolerance & offline | Offline resilience | `client/src/offline/*`, `SyncContext`, `SyncPill`, PWA/Workbox config in `vite.config.js`, idempotent `server/routes/attempts.js` |
+| **Lim Zhi Ying** | `SannLim11` | 24304721 | WP4 Modularity & extensibility | Modularity | `client/src/activities/registry.js` + `Flashcard`, `Matching`, `ListenChoose`, `TraceWord`; card descriptor in `server/routes/packs.js`; `client/tests/registry.test.js` |
+| **Seah Xin Yi** | `xinyi925` | 24304524 | WP5 Security & role-based access | Security | JWT + bcrypt auth (`server/routes/auth.js`, `server/middleware/*`), parent & admin routes/pages, `server/tests/api.test.js` |
+
+> **Commit and PR accounts:** the commit history and pull requests use the GitHub accounts listed above.
+> `jieklcnotexist0625-rgb` and `Jacklcdying` are both Lim Chin Jiek; every account belongs to the Group 16
+> member named in the same row.
 
 ## What the prototype does
 

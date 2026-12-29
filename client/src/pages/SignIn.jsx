@@ -4,6 +4,7 @@ import Brand from '../components/Brand.jsx';
 import { api } from '../api/client.js';
 import { homeFor, useAuth } from '../context/AuthContext.jsx';
 import { primeNarrator, speakPrompt, speakSymbol } from '../lib/speech.js';
+import { cacheGet, cacheSet } from '../offline/db.js';
 
 // The six pictures on the PIN pad — same order as PIN_SYMBOLS in server/db/seed.js.
 // A child's PIN is three taps in order, e.g. Aisyah = apple, star, cat = "0-2-3".
@@ -35,16 +36,22 @@ export default function SignIn() {
   const [adultError, setAdultError] = useState('');
   const [adultBusy, setAdultBusy] = useState(false);
 
-  useEffect(() => {
+    useEffect(() => {
     primeNarrator();
     let cancelled = false;
     api
       .get('/api/auth/children', { token: null })
       .then((data) => {
-        if (!cancelled) setChildren(data.children);
+        if (!cancelled) {
+          setChildren(data.children);
+          void cacheSet('children', data.children);
+        }
       })
-      .catch(() => {
-        /* offline: the avatars appear once the tablet is back on the network */
+      .catch(async () => {
+        const cached = await cacheGet('children');
+        if (!cancelled && Array.isArray(cached)) {
+          setChildren(cached);
+        }
       });
     return () => {
       cancelled = true;

@@ -1,9 +1,3 @@
-// Attempts — SKELETON placeholder, owner: Gabriel Gan (WP3, branch wp3-offline).
-// Baseline only: a plain INSERT with a server-generated id, and a totals query for the stars page.
-// Replace with the idempotent version: client sends `clientAttemptId`, server does
-// INSERT ... ON CONFLICT (client_attempt_id) DO NOTHING and returns 201 new / 200 duplicate /
-// 409 when another child reuses the key. The table already has the UNIQUE key and the
-// append-only trigger (see db/schema.sql).
 import { Router } from 'express';
 import { query } from '../db/pool.js';
 import { authenticate } from '../middleware/auth.js';
@@ -13,9 +7,17 @@ import { errorBody } from '../lib/errors.js';
 const router = Router();
 router.use(authenticate);
 
-// POST /api/attempts — child only. Child id comes from the session, never from the body.
+const CLIENT_ATTEMPT_ID_RE = /^[A-Za-z0-9-]{8,64}$/;
+
+// POST /api/attempts — child only. Idempotent via clientAttemptId.
 router.post('/', requireRole('child'), async (req, res) => {
-  const { cardId, correct, latencyMs } = req.body ?? {};
+  const { clientAttemptId, cardId, correct, latencyMs } = req.body ?? {};
+
+  if (typeof clientAttemptId !== 'string' || !CLIENT_ATTEMPT_ID_RE.test(clientAttemptId)) {
+    return res
+      .status(400)
+      .json(errorBody('VALIDATION_ERROR', 'clientAttemptId must be 8-64 chars [A-Za-z0-9-].'));
+  }
   if (!Number.isInteger(cardId)) {
     return res.status(400).json(errorBody('VALIDATION_ERROR', 'cardId must be an integer.'));
   }
@@ -28,13 +30,15 @@ router.post('/', requireRole('child'), async (req, res) => {
     return res.status(404).json(errorBody('CARD_NOT_FOUND', 'That card does not exist.'));
   }
 
+  const childId = req.user.childId;
   const inserted = await query(
     `INSERT INTO attempts (client_attempt_id, child_id, card_id, pack_id, activity_type, correct, latency_ms)
      VALUES ($1, $2, $3, $4, $5, $6, $7)
+     ON CONFLICT (client_attempt_id) DO NOTHING
      RETURNING id, created_at`,
     [
-      `skeleton-${crypto.randomUUID()}`,
-      req.user.childId,
+      clientAttemptId,
+      childId,
       card.rows[0].id,
       card.rows[0].pack_id,
       card.rows[0].activity_type,
@@ -42,8 +46,30 @@ router.post('/', requireRole('child'), async (req, res) => {
       Number.isFinite(latencyMs) ? Math.round(latencyMs) : null,
     ]
   );
-  return res.status(201).json({
-    attempt: { id: Number(inserted.rows[0].id), createdAt: inserted.rows[0].created_at },
+
+  if (inserted.rows[0]) {
+    return res.status(201).json({
+      duplicate: false,
+      attempt: { id: Number(inserted.rows[0].id), createdAt: inserted.rows[0].created_at },
+    });
+  }
+
+  const existing = await query(
+    `SELECT id, child_id, created_at FROM attempts WHERE client_attempt_id = $1`,
+    [clientAttemptId]
+  );
+  if (!existing.rows[0]) {
+    return res.status(500).json(errorBody('INTERNAL_ERROR', 'Failed to resolve attempt conflict.'));
+  }
+  if (existing.rows[0].child_id !== childId) {
+    return res
+      .status(409)
+      .json(errorBody('IDEMPOTENCY_KEY_REUSED', 'This clientAttemptId belongs to another child.'));
+  }
+
+  return res.status(200).json({
+    duplicate: true,
+    attempt: { id: Number(existing.rows[0].id), createdAt: existing.rows[0].created_at },
   });
 });
 

@@ -1,5 +1,8 @@
 # WP3 — Fault tolerance & offline resilience — Gabriel Gan Heng Qing
 
+> **Historical:** this work package is complete and merged into `main` — see the top-level [`README.md`](../../README.md) for the finished prototype.
+
+
 **You own:** the wifi drops mid-session and nothing is lost. The child keeps working; the records
 arrive later, exactly once.
 **Branch:** `wp3-offline` (from `main`).

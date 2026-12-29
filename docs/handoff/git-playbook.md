@@ -1,5 +1,8 @@
 # Git playbook — remote, commit messages, PR titles, tags
 
+> **Historical:** this work package is complete and merged into `main` — see the top-level [`README.md`](../../README.md) for the finished prototype.
+
+
 Repository: **https://github.com/jieklcnotexist0625-rgb/SayItSmart-CKS221**
 
 Convention: `type(scope): short imperative summary` (≤ 72 characters), optional body as bullets.

@@ -1,5 +1,9 @@
 # Leader checklist — Lim Chin Jiek (WP1 + integration)
 
+> **Historical document.** This checklist was written before the other work packages were merged.
+> WP2–WP5 are now merged into `main`; see the top-level [`README.md`](../../README.md) for the
+> finished prototype and current run/usage instructions.
+
 ## Already in `main` (your part)
 
 - **Backend you own:** `server/db/pool.js`, `schema.sql`, `seed.js`, `embedded.js`; `server/app.js`,

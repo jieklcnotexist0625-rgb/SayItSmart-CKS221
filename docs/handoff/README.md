@@ -1,5 +1,10 @@
 # Team handoff — who builds what on top of the leader's skeleton
 
+> **Historical document.** These handoff notes describe the state of `main` *before* the work
+> packages were merged. All five work packages (WP1–WP5) are now merged into `main`, so the
+> placeholder tables below are no longer accurate — see the top-level [`README.md`](../../README.md)
+> for the finished prototype.
+
 `main` is **Lim Chin Jiek's part only**: WP1 (child screens + accessibility) and the backend
 skeleton (database, seed, app, teacher dashboard/report). Everything else is a clearly marked
 placeholder that its owner replaces on their own branch.

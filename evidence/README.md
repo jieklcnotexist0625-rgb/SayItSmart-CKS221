@@ -1,23 +1,23 @@
-# Evidence — `main` (Lim Chin Jiek's part: WP1 + skeleton)
+# Evidence — SayIt Smart (Group 16)
 
-This branch carries **WP1 evidence only**. The other four evidence folders are produced by their
-owners on their own branches (see `docs/handoff/README.md`).
+Every quality attribute claimed in the submission document is backed by a file in this folder.
+All five work packages are merged into `main`; the evidence below is the final set.
 
-| Claim | Folder | Files | Produced by |
-| --- | --- | --- | --- |
-| Usability & accessibility (WP1) | `wp1-usability/` | `axe-report.md` — axe-core scan of sign-in, PIN pad, pack list, flashcard player: **0 violations**, 0 learning-area controls under 96 px; `checklist.md` — 8-row heuristic walkthrough | headless-Edge check run by the leader against the `main` build + manual walkthrough |
-| Screenshots of WP1 screens | `screens/` | `01-signin`, `02-pin-pad`, `03-packs`, `04-flashcard`, `05-reward`, `06-stars`, `07-teacher`, `08-report` (PNG, 1280 × 900) | headless Edge against the `main` build |
-| Teacher dashboard == report | `screens/07-teacher.png`, `screens/08-report.png` | Both call `getChildSummary()` in `server/routes/teacher.js`; run shows 8 attempts / 8 stars in both | `main` build |
+| WP | Attribute | Folder | Files | Owner |
+| --- | --- | --- | --- | --- |
+| WP1 | Usability & accessibility | `wp1-usability/`, `screens/` | `axe-report.md` (axe-core: **0 violations**, 0 learning-area controls under 96 px), `checklist.md` (8-row heuristic walkthrough), `screens/01…08*.png` (sign-in, PIN pad, packs, flashcard, reward, stars, teacher, report) | Lim Chin Jiek |
+| WP2 | Performance (under 100 ms) | `wp2-performance/` | `summary.md` (50 trials: median **1.3 ms**, p95 **1.56 ms**, max 1.9 ms), `trials.csv`, `trace.png` | Chiew Yee Fan |
+| WP3 | Fault tolerance & offline | `wp3-offline/` | `rowcounts.md` (9 → 9 → 13, +4 rows, 0 duplicates), `indexeddb.png`, `queue-drain.log`, `db-checks.txt`, `test-run.txt` | Gabriel Gan Heng Qing |
+| WP4 | Modularity & extensibility | `wp4-modularity/` | `pr-diff.txt` (new `TraceWord.jsx` + 2 lines in `registry.js`), `sixth-type-card.md` (`trace-word`), `test-run.txt` (5/5) | Lim Zhi Ying |
+| WP5 | Security & role-based access | `wp5-security/` | `403.png`, `parent-scope.png`, `role-matrix.md` (9 endpoints × 4 roles), `auth-tests.txt` (54/54 PASS) | Seah Xin Yi |
 
-## Evidence that arrives with the other PRs (not in `main` yet)
+## Teacher dashboard == report
 
-| WP | Owner | Files that will appear in `evidence/` |
-| --- | --- | --- |
-| WP2 Performance | Chiew Yee Fan | `wp2-performance/trace.png`, `trials.csv`, `summary.md` |
-| WP3 Fault tolerance & offline | Gabriel Gan | `wp3-offline/indexeddb.png`, `queue-drain.log`, `rowcounts.md`, `db-checks.txt`, `test-run.txt` |
-| WP4 Modularity & extensibility | Lim Zhi Ying | `wp4-modularity/pr-diff.txt`, `test-run.txt`, `add-activity.mp4`, `sixth-type-card.md` |
-| WP5 Security & role-based access | Seah Xin Yi | `wp5-security/403.png`, `role-matrix.md`, `auth-tests.txt` |
+`screens/07-teacher.png` and `screens/08-report.png` come from the same `getChildSummary()` query in
+`server/routes/teacher.js`, so the dashboard row and the printed report always show the same numbers.
 
 ## Still to add to `wp1-usability/` (leader)
 
-`lighthouse-before.png`, `lighthouse-after.png`, `targets.png` — see `wp1-usability/checklist.md`.
+`lighthouse-before.png`, `lighthouse-after.png`, `targets.png` and the narrator-pass notes — see
+`wp1-usability/checklist.md` for the exact steps. (The Lighthouse accessibility score measured on the
+production build is 100/100.)

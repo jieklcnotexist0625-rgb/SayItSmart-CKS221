@@ -1,5 +1,8 @@
 # WP4 — Modularity & extensibility — Lim Zhi Ying
 
+> **Historical:** this work package is complete and merged into `main` — see the top-level [`README.md`](../../README.md) for the finished prototype.
+
+
 **You own:** a new activity type can be added by one person in one evening, without touching the
 screens that already work.
 **Branch:** `wp4-modularity` (from `main`); a second branch `wp4-sixth-activity` (or a second PR) for

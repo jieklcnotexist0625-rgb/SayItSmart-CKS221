@@ -1,5 +1,8 @@
 # WP2 — Performance — Chiew Yee Fan
 
+> **Historical:** this work package is complete and merged into `main` — see the top-level [`README.md`](../../README.md) for the finished prototype.
+
+
 **You own:** the word starts playing within 100 ms of the child's finger touching the card.
 **Branch:** `wp2-performance` (from `main`).
 **Video segment:** 2:00–3:30 in the group video.

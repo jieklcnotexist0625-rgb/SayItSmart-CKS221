@@ -1,5 +1,8 @@
 # WP5 — Security & role-based access — Seah Xin Yi
 
+> **Historical:** this work package is complete and merged into `main` — see the top-level [`README.md`](../../README.md) for the finished prototype.
+
+
 **You own:** a parent cannot read another child’s record, even if they know the address — and a
 parent token on a teacher URL is refused by the **server**, not by hiding a link.
 **Branch:** `wp5-security` (from `main`).

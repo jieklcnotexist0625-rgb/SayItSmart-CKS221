@@ -24,11 +24,24 @@ const extraOrigins = (process.env.CLIENT_ORIGIN || '')
   .map((s) => s.trim())
   .filter(Boolean);
 const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+// Private-network origins (phones/tablets on the same Wi-Fi or hotspot) and temporary
+// Cloudflare quick tunnels — handy for the phone demo without editing CLIENT_ORIGIN each time.
+const isPrivateLan =
+  /^https?:\/\/(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d+)?$/;
+const isQuickTunnel = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || isLocalhost.test(origin) || extraOrigins.includes(origin)) return callback(null, true);
+      if (
+        !origin ||
+        isLocalhost.test(origin) ||
+        isPrivateLan.test(origin) ||
+        isQuickTunnel.test(origin) ||
+        extraOrigins.includes(origin)
+      ) {
+        return callback(null, true);
+      }
       return callback(new Error('Not allowed by CORS'));
     },
   })

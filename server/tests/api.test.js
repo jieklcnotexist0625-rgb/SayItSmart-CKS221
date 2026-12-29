@@ -200,7 +200,7 @@ async function main() {
       label: 'POST /api/attempts',
       path: '/api/attempts',
       method: 'POST',
-      body: { cardId, isCorrect: true, responseMs: 1200 },
+      body: { clientAttemptId: `matrix-${Date.now()}`, cardId, correct: true, latencyMs: 1200 },
       expect: [201, 403, 403, 403],
     },
     { label: 'GET /api/attempts/mine', path: '/api/attempts/mine', method: 'GET', expect: [200, 403, 403, 403] },
@@ -283,7 +283,7 @@ async function main() {
     const spoofAttempt = await req('/api/attempts', {
       method: 'POST',
       token: childToken,
-      body: { childId: otherChild.id, cardId, isCorrect: true, responseMs: 900 },
+      body: { clientAttemptId: `spoof-${Date.now()}`, childId: otherChild.id, cardId, correct: true, latencyMs: 900 },
     });
     const returnedChildId = spoofAttempt.json?.attempt?.childId ?? spoofAttempt.json?.attempt?.child_id;
     record(

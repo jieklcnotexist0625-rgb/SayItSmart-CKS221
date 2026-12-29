@@ -1,6 +1,6 @@
 # WP5 Role × Endpoint Matrix
 
-Generated from `npm test` against `http://localhost:4000` on 2026-12-20T16:08:04.871Z.
+Generated from `npm test` against `http://localhost:4000` on 2026-12-29T07:03:35.971Z.
 
 | Endpoint | Child | Teacher | Parent | Admin |
 | --- | --- | --- | --- | --- |

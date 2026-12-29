@@ -175,7 +175,7 @@ Every claim in the submission document is backed by a file in `evidence/` and a 
 
 | WP | Attribute | Mechanism | Evidence | Video |
 | --- | --- | --- | --- | --- |
-| WP1 | Usability & accessibility | One action per screen, 96 px touch targets, spoken prompts, no timers, gentle wrong-PIN handling | `evidence/wp1-usability/axe-report.md` (axe-core: 0 violations), `lighthouse.png` (Lighthouse Accessibility 100/100), `checklist.md`, `evidence/screens/01…08*.png` | 0:00–2:00 |
+| WP1 | Usability & accessibility | One action per screen, 96 px touch targets, spoken prompts, no timers, gentle wrong-PIN handling | `evidence/wp1-usability/axe-report.md` (axe-core: 0 violations), `lighthouse.png` (Lighthouse Accessibility 100/100), `targets.png` ("I said it!" button 727.22 × 96 px), `checklist.md`, `evidence/screens/01…08*.png` | 0:00–2:00 |
 | WP2 | Performance (target under 100 ms) | All clips pre-loaded into an `Audio` map; tap → sound measured with `performance.mark`; 50 trials recorded | `evidence/wp2-performance/summary.md` (median 1.3 ms, p95 1.56 ms, 50 trials), `trials.csv`, `trace.png` | 2:00–3:30 |
 | WP3 | Fault tolerance & offline resilience | IndexedDB outbox + sync queue, idempotency key, append-only `attempts`, PWA service worker | `evidence/wp3-offline/rowcounts.md` (9 → 9 → 13, +4 rows, 0 duplicates), `indexeddb.png`, `queue-drain.log`, `db-checks.txt`, `test-run.txt` | 3:30–5:00 |
 | WP4 | Modularity & extensibility | Activity registry: a new type is new files + one registry line; player renders any descriptor | `evidence/wp4-modularity/pr-diff.txt` (`TraceWord.jsx` + 2 lines in `registry.js`), `sixth-type-card.md`, `test-run.txt` (5/5) | 5:00–6:30 |

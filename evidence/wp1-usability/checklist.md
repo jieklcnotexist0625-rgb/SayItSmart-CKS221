@@ -22,8 +22,12 @@ controls under 96 px).
 (no automated accessibility failures). One capture is kept because no fixes were needed, so there is
 no separate before/after pair.
 
+## Touch-target screenshot
+
+`targets.png` — Chrome DevTools → Elements, inspecting the **"I said it!"** button on `/play/1`
+(production build `http://localhost:4173`): computed size **727.22 × 96 px** — height 96 px meets the
+≥ 96 × 96 px requirement (WCAG 2.5.5).
+
 ## Still to collect on this machine / tablet (leader's remaining WP1 evidence)
 
-- **`targets.png`** — Chrome → Inspect (Ctrl+Shift+C) on a pack card or the "I said it!" button,
-  showing the computed width × height ≥ 96 px.
 - **Narrator pass** (Win+Ctrl+Enter) over the sign-in and one card; note anything confusing here.
